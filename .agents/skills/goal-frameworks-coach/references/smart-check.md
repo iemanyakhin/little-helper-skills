@@ -11,6 +11,9 @@ since): **S**pecific, **M**easurable, **A**chievable, **R**elevant, **T**ime-bou
 | Relevant | Does it serve the stated "why" and an area of responsibility? | reconnect to why, or question the goal |
 | Time-bound | By when? Review dates? | set a deadline (computed by a tool) |
 
+Check names in `assets/framework.yaml`: `specific`, `measurable_outcome`, `capacity_ok`
+(Achievable), `linked_to_why` (Relevant), `has_deadline` (Time-bound).
+
 ## Rewrites
 
 Offer 2–3 rewrites, from cautious to ambitious. Example:

@@ -24,3 +24,24 @@ jobs:
         run: python3 -m unittest discover -v
       - name: Validate skills
         run: python3 scripts/validate.py --strict
+
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Benchmarks (quick)
+        run: python3 benchmarks/run.py --quick --json bench.json
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-${{ github.sha }}
+          path: bench.json
+      - name: Coverage summary (stdlib tracer, informational)
+        run: python3 scripts/coverage.py
+      - name: Performance budgets
+        env:
+          LH_SKILLS_PERF: "1"
+        run: python3 -m unittest tests.test_perf -v

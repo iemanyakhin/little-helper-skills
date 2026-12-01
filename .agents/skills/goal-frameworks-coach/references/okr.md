@@ -16,7 +16,7 @@ For work or project goals with measurable results; fits teams. Usually a quarter
 4. Which projects will move the numbers?
 
 ## Checks
-- 2–5 KRs, each with baseline and target (`kr_has_baseline_target`).
+- 2–5 KRs (`kr_count_2_to_5`), each with baseline and target (`kr_has_baseline_target`).
 - KRs are outcomes, not activities ("publish 4 posts" is an initiative; "newsletter
   sign-ups 200 → 400" is a KR).
 - Data source for every KR (`kr_has_source`).

@@ -179,8 +179,12 @@ def main(argv=None):
         sys.stderr.write("--now must start with YYYY-MM-DD\n")
         return 2
     if args.file:
-        with open(args.file, encoding="utf-8") as fh:
-            text = fh.read()
+        try:
+            with open(args.file, encoding="utf-8") as fh:
+                text = fh.read()
+        except (OSError, UnicodeDecodeError) as exc:
+            sys.stderr.write("cannot read %s: %s\n" % (args.file, exc))
+            return 2
     else:
         text = sys.stdin.read()
     found = check(text, ref)

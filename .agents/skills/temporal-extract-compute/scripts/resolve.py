@@ -760,34 +760,47 @@ def main(argv=None):
     ap.add_argument("--input", help="read JSON from this file instead of stdin")
     args = ap.parse_args(argv)
 
+    def fail(message):
+        sys.stderr.write(message + "\n")
+        return 2
+
     prefs = {}
     if args.prefs:
         text = args.prefs
-        if not text.lstrip().startswith("{"):
-            with open(text, encoding="utf-8") as fh:
-                text = fh.read()
-        prefs = json.loads(text)
+        try:
+            if not text.lstrip().startswith("{"):
+                with open(text, encoding="utf-8") as fh:
+                    text = fh.read()
+            prefs = json.loads(text)
+        except (OSError, ValueError) as exc:
+            return fail("--prefs must be a JSON object or a JSON file: %s" % exc)
+        if not isinstance(prefs, dict):
+            return fail("--prefs must be a JSON object")
     if args.next_rule:
         prefs["next_weekday_rule"] = args.next_rule
     try:
         tz = ZoneInfo(args.tz)
     except (ZoneInfoNotFoundError, ValueError):
-        sys.stderr.write("unknown time zone: %s\n" % args.tz)
-        return 2
-    now = datetime.fromisoformat(args.now) if args.now else datetime.now(tz)
+        return fail("unknown time zone: %s" % args.tz)
+    try:
+        now = datetime.fromisoformat(args.now) if args.now else datetime.now(tz)
+    except ValueError:
+        return fail("--now must be ISO 8601, e.g. 2026-12-01T09:48:00+03:00: %r" % args.now)
     if now.tzinfo is None:
         now = now.replace(tzinfo=tz)
 
     if args.input:
-        with open(args.input, encoding="utf-8") as fh:
-            raw = fh.read()
+        try:
+            with open(args.input, encoding="utf-8") as fh:
+                raw = fh.read()
+        except OSError as exc:
+            return fail("--input: %s" % exc)
     else:
         raw = sys.stdin.read()
     try:
         data = json.loads(raw)
     except ValueError as exc:
-        sys.stderr.write("input is not valid JSON: %s\n" % exc)
-        return 2
+        return fail("input is not valid JSON: %s" % exc)
 
     def run(items):
         return [resolve(e, now, args.tz, prefs, args.lang) for e in items]

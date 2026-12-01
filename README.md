@@ -67,14 +67,42 @@ directly, and Claude Code sees them through the symlinks in `.claude/skills/`.
 only; on Windows also `pip install tzdata`). The installer needs bash. No network access,
 no API keys.
 
-## Development
+## Testing & benchmarks
+
+Everything uses the Python standard library (3.9–3.13); there is nothing to install.
 
 ```bash
-python3 -m unittest discover        # resolver examples, weekday checker, validator, installer
-python3 scripts/validate.py --strict
+python3 -m unittest discover          # ~230 tests, ~1.5 s; timing tests are skipped
+python3 scripts/validate.py --strict  # every skill + .claude/skills symlinks + marketplace.json
+python3 scripts/coverage.py           # optional: line-coverage summary (stdlib tracer)
 ```
 
-CI runs both on every push. See [CONTRIBUTING.md](CONTRIBUTING.md).
+| Test file | What it covers |
+|---|---|
+| `tests/test_resolve.py` | every case in `assets/examples.jsonl` |
+| `tests/test_resolve_units.py` | each expression kind, DST in Berlin/New York, month ends, leap days, year boundary, "следующий" rules, part-of-day overrides, RRULEs, vague deadlines, ambiguity, errors, CLI exit codes |
+| `tests/test_check_weekdays*.py` | RU/EN date formats, genitive months, abbreviations, several pairs per text, false-positive guards, CLI |
+| `tests/test_validate*.py` | every validator rule on temp-dir fixture repos; the skill validator and `scripts/validate.py` must agree |
+| `tests/test_install.py` | installer dry runs for each agent and scope in a temporary `HOME`; refusals; nothing written without `--apply` |
+| `tests/test_content.py` | frontmatter, links, trademark notes, neutral names, `framework.yaml` (parsed with a tiny YAML-subset parser) |
+| `tests/test_perf.py` | token budgets (always); timing budgets with `LH_SKILLS_PERF=1` |
+
+Benchmarks (about 8 s full, 4 s with `--quick` on a MacBook Air M3):
+
+```bash
+python3 benchmarks/run.py [--quick] [--json out.json]
+LH_SKILLS_PERF=1 python3 -m unittest tests.test_perf -v   # generous regression budgets
+```
+
+They measure `resolve.py` latency in-process and as a cold CLI start, `check_weekdays.py`
+throughput on 1 MB of RU/EN text, validation of this repo's skills and of 500 generated
+ones, and each skill's context cost in estimated tokens against the
+[agentskills.io](https://agentskills.io/specification) guidance (metadata ~100 tokens,
+body < 5000). Reference numbers from a MacBook Air M3: [benchmarks/RESULTS.md](benchmarks/RESULTS.md).
+
+CI runs the tests and the validator on Ubuntu and macOS with Python 3.10 and 3.13, and a
+separate job runs the quick benchmarks (uploaded as the `bench-<sha>` artifact) and the
+timing budgets. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Trademarks
 

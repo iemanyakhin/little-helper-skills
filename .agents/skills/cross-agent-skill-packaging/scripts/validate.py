@@ -13,7 +13,7 @@ Checks every skill directory given (or every */SKILL.md under a skills root):
   warnings - frontmatter keys outside the spec (some uploaders reject them);
              description without a "use when" style trigger;
              angle brackets in description (escaped by some clients);
-             body over ~5000 tokens (estimated as characters / 4);
+             body over ~5000 tokens (estimated: Latin chars / 4, Cyrillic chars / 2.5);
              reference files nested more than one level deep;
              strings that look like secrets; broken symlinks.
 Standard library only. Exit code 0 = no errors, 1 = errors, 2 = usage problem.
@@ -42,6 +42,15 @@ SECRET_RES = [
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 ]
 TEXT_EXT = {".md", ".py", ".sh", ".json", ".jsonl", ".yaml", ".yml", ".txt", ".toml", ".js", ".ts"}
+
+
+def estimate_tokens(text):
+    """Rough token count without a tokenizer: Latin and other characters / 4,
+    Cyrillic characters / 2.5 (Cyrillic splits into more tokens per character).
+    Pure English text gives chars/4, pure Russian chars/2.5. Expect +-30% against a
+    real tokenizer; use it for budgets, not billing."""
+    cyrillic = sum(1 for ch in text if "\u0400" <= ch <= "\u04ff")
+    return int(round(cyrillic / 2.5 + (len(text) - cyrillic) / 4.0))
 
 
 def parse_scalar(raw):
@@ -160,8 +169,9 @@ def validate_skill(path):
     body_lines = body.count("\n") + 1 if body else 0
     if body_lines >= 500:
         errors.append("body is %d lines (keep under 500; move details to references/)" % body_lines)
-    if len(body) / 4 > 5000:
-        warnings.append("body is ~%d tokens (recommended < 5000)" % (len(body) // 4))
+    body_tokens = estimate_tokens(body)
+    if body_tokens > 5000:
+        warnings.append("body is ~%d tokens (recommended < 5000)" % body_tokens)
 
     for ref in sorted(set(REF_RE.findall(body))):
         ref = ref.rstrip(".")
