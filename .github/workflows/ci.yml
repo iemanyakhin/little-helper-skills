@@ -12,9 +12,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        python: ["3.10", "3.13"]
+        include:
+          - { os: ubuntu-latest, python: "3.10", optional: false }
+          - { os: ubuntu-latest, python: "3.13", optional: false }
+          # GitHub's macOS arm64 runners are often unavailable ("job was not acquired");
+          # keep one macOS run for coverage of install.sh/BSD tools, but don't fail the build on it.
+          - { os: macos-latest, python: "3.13", optional: true }
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.optional }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
