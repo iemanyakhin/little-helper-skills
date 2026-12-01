@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/iemanyakhin/little-helper-skills/temporal-expr.schema.json",
+  "title": "TemporalExpr",
+  "description": "One temporal expression extracted from user text. The model fills this in; scripts/resolve.py computes the actual date. Never put a computed date into a relative expression.",
+  "type": "object",
+  "required": ["kind"],
+  "properties": {
+    "kind": {
+      "enum": ["absolute", "relative", "weekday", "part_of_day", "duration", "range", "recurrence", "vague_deadline"]
+    },
+    "raw_span": {
+      "type": "string",
+      "description": "The exact words from the user text, e.g. \"в следующий четверг после обеда\"."
+    },
+    "tz": {
+      "type": "string",
+      "description": "IANA zone named in the text (\"по Берлину\" -> Europe/Berlin). Omit to use the user's zone."
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^([01]?\\d|2[0-4]):[0-5]\\d$",
+      "description": "Clock time as said, HH:MM. \"полдевятого\" -> \"08:30\", \"без четверти три\" -> \"02:45\"."
+    },
+    "hour12": {
+      "type": "boolean",
+      "description": "true when the hour was said on a 12-hour basis with no утра/вечера/am/pm (\"в 8\", \"at 3\"). The resolver then picks or asks."
+    },
+    "part_of_day": {
+      "enum": ["morning", "noon", "afternoon", "evening", "night"],
+      "description": "утром/morning, в обед/noon, после обеда/afternoon, вечером/evening, ночью/night. With a time it fixes am/pm; alone it maps to user defaults (09:00, 12:00, 14:00, 19:00, 22:00)."
+    },
+    "date": {
+      "description": "absolute: a full ISO date string, or an object with the parts that were actually said.",
+      "oneOf": [
+        { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        {
+          "type": "object",
+          "properties": {
+            "year": { "type": "integer" },
+            "month": { "type": "integer", "minimum": 1, "maximum": 12 },
+            "day": { "type": "integer", "minimum": 1, "maximum": 31 }
+          },
+          "required": ["day"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "offset": {
+      "type": "object",
+      "description": "relative: signed amounts from now. Fractions allowed (\"полторы недели\" -> weeks 1.5). Negative for the past (\"вчера\" -> days -1).",
+      "properties": {
+        "years": { "type": "number" },
+        "months": { "type": "number" },
+        "weeks": { "type": "number" },
+        "days": { "type": "number" },
+        "hours": { "type": "number" },
+        "minutes": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "anchor": {
+      "type": "string",
+      "description": "relative: \"now\" (default) or an ISO 8601 datetime of a known event."
+    },
+    "weekday": { "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] },
+    "which": {
+      "enum": ["this", "next", "nearest", "last"],
+      "description": "weekday: nearest = bare \"в пятницу\"; this = \"в эту пятницу\"; next = \"в следующую пятницу\"; last = \"в прошлую пятницу\". vague_deadline: this | next."
+    },
+    "week_offset": {
+      "type": "integer",
+      "description": "weekday: calendar-week offset from the current week (\"через неделю в четверг\" -> 1). Overrides which."
+    },
+    "day_offset": {
+      "type": "integer",
+      "description": "part_of_day: 0 today, 1 tomorrow. Omit for a bare \"вечером\" (resolver uses the next one)."
+    },
+    "duration": {
+      "type": "object",
+      "description": "duration, or range with a length (\"на 2 часа\").",
+      "properties": {
+        "years": { "type": "number" },
+        "months": { "type": "number" },
+        "weeks": { "type": "number" },
+        "days": { "type": "number" },
+        "hours": { "type": "number" },
+        "minutes": { "type": "number" },
+        "seconds": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "period": {
+      "enum": ["this_week", "next_week", "last_week", "this_weekend", "next_weekend", "this_month", "next_month", "this_quarter", "next_quarter", "this_year", "next_year"],
+      "description": "range: a named calendar period (\"в эти выходные\" -> this_weekend)."
+    },
+    "start": {
+      "type": "object",
+      "description": "range: a nested TemporalExpr for the start."
+    },
+    "end": {
+      "type": "object",
+      "description": "range: a nested TemporalExpr, or just {\"time\": \"12:00\"} for the same day as start."
+    },
+    "freq": { "enum": ["daily", "weekly", "monthly", "yearly"] },
+    "interval": { "type": "integer", "minimum": 1, "description": "recurrence: every Nth period (\"каждый второй вторник\" -> 2 with freq weekly)." },
+    "byday": {
+      "type": "array",
+      "items": { "enum": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] },
+      "description": "recurrence: days of the week."
+    },
+    "ordinal": {
+      "type": "integer",
+      "description": "recurrence, monthly: which weekday of the month (2 = second, -1 = last). Needs exactly one byday."
+    },
+    "bymonthday": { "type": "integer", "minimum": -31, "maximum": 31 },
+    "bymonth": {
+      "oneOf": [
+        { "type": "integer", "minimum": 1, "maximum": 12 },
+        { "type": "array", "items": { "type": "integer", "minimum": 1, "maximum": 12 } }
+      ]
+    },
+    "count": { "type": "integer", "minimum": 1 },
+    "until": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "deadline": {
+      "enum": ["end_of_day", "end_of_week", "end_of_month", "end_of_quarter", "end_of_year"],
+      "description": "vague_deadline: \"к концу недели\" -> end_of_week. Clock time comes from the user's deadline_time preference unless time is given."
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "kind": { "const": "weekday" } } }, "then": { "required": ["weekday"] } },
+    { "if": { "properties": { "kind": { "const": "relative" } } }, "then": { "required": ["offset"] } },
+    { "if": { "properties": { "kind": { "const": "duration" } } }, "then": { "required": ["duration"] } },
+    { "if": { "properties": { "kind": { "const": "recurrence" } } }, "then": { "required": ["freq"] } },
+    { "if": { "properties": { "kind": { "const": "vague_deadline" } } }, "then": { "required": ["deadline"] } },
+    { "if": { "properties": { "kind": { "const": "part_of_day" } } }, "then": { "required": ["part_of_day"] } }
+  ],
+  "examples": [
+    { "kind": "weekday", "weekday": "thu", "which": "next", "part_of_day": "afternoon", "raw_span": "в следующий четверг после обеда" },
+    { "kind": "relative", "offset": { "days": 2 }, "time": "08:30", "hour12": true, "raw_span": "послезавтра в полдевятого" },
+    { "kind": "vague_deadline", "deadline": "end_of_quarter", "raw_span": "к концу квартала" },
+    { "kind": "recurrence", "freq": "monthly", "byday": ["tue"], "ordinal": 2, "time": "10:00", "raw_span": "каждый второй вторник месяца в 10" }
+  ]
+}

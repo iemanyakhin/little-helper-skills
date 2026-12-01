@@ -1,0 +1,96 @@
+# Machine-readable framework definitions, one YAML document per framework.
+# Fields:
+#   name          id used in plan.md (lowercase, hyphens)
+#   title         human name (neutral; trademarks only in descriptive notes)
+#   fits          goal types the coach may suggest it for
+#   intake        questions asked when the goal is captured (3-5 max)
+#   checks        validators run during analysis (names explained in references/)
+#   plan_template path to the plan template, relative to the skill root
+#   review        cadence as an RFC 5545 RRULE (compute dates with a tool) + questions
+#   metrics       what to track; source: manual | sheet | query | git | calendar | actions
+# Add your own framework (e.g. your company's OKR flavour) as another document.
+
+name: project-planning
+title: "Project planning: purpose → outcome → ideas → structure → next actions"
+fits: [project, work, personal, any]
+intake:
+  - { id: purpose,  ask: "Why does this matter to you?",                 ask_ru: "Зачем это вам?" }
+  - { id: outcome,  ask: "What does 'done' look like?",                   ask_ru: "Как выглядит результат, когда всё готово?" }
+  - { id: deadline, ask: "Is there a date it must be done by?",           ask_ru: "Есть ли срок?" }
+  - { id: capacity, ask: "How many hours a week can you give it?",        ask_ru: "Сколько часов в неделю готовы выделять?" }
+checks: [measurable_outcome, has_next_action, capacity_ok]
+plan_template: assets/plan.md
+review:
+  cadence: "FREQ=WEEKLY;BYDAY=FR"
+  questions:
+    - "Which next actions got done? What is the next one for each component?"
+    - "Is the outcome still the right one?"
+metrics:
+  - { id: milestones_done, unit: "count", source: actions }
+---
+name: smart-check
+title: "SMART check (Specific, Measurable, Achievable, Relevant, Time-bound)"
+fits: [any]
+layer: true          # applied on top of another framework
+intake: []
+checks: [specific, measurable_outcome, capacity_ok, linked_to_why, has_deadline]
+---
+name: okr
+title: "OKR (Objectives and Key Results)"
+fits: [project, work, team]
+intake:
+  - { id: objective, ask: "What do you want to achieve this quarter, in one sentence?", ask_ru: "Чего хотите достичь в этом квартале — одной фразой?" }
+  - { id: krs,       ask: "How will we measure it? What is the number today?",          ask_ru: "Как измерим? Какое значение сейчас?" }
+  - { id: sources,   ask: "Where does each number come from?",                          ask_ru: "Откуда берём каждое число?" }
+  - { id: initiatives, ask: "Which projects will move the numbers?",                    ask_ru: "Какие проекты сдвинут показатели?" }
+checks: [kr_count_2_to_5, kr_has_baseline_target, kr_has_source, has_next_action]
+plan_template: assets/plan.md
+review:
+  cadence: "FREQ=WEEKLY;BYDAY=MO"
+  questions:
+    - "KR values this week (auto-collected where possible)?"
+    - "Confidence 1-10 that each KR will be hit? What changed?"
+  quarterly:
+    - "Score each KR 0.0-1.0 (computed). What moved the numbers?"
+metrics:
+  - { id: kr_score, unit: "0..1", source: query }
+---
+name: mental-contrasting
+title: "Mental contrasting with if-then plans"
+note: "Based on research by G. Oettingen and P. Gollwitzer; WOOP® (woopmylife.org) is a trademark of Gabriele Oettingen."
+fits: [personal, habit, health, learning]
+intake:
+  - { id: wish,     ask: "What do you want to achieve?",                         ask_ru: "Чего вы хотите достичь?" }
+  - { id: outcome,  ask: "What would be the best result?",                       ask_ru: "Как будет выглядеть лучший результат?" }
+  - { id: obstacle, ask: "What inside you could get in the way?",                ask_ru: "Что внутри вас может помешать?" }
+  - { id: plan,     ask: "If that obstacle shows up, what will you do?",         ask_ru: "Если возникнет препятствие, то что вы сделаете?" }
+checks: [measurable_outcome, has_deadline, if_then_plan_present]
+plan_template: assets/plan.md
+review:
+  cadence: "FREQ=WEEKLY;BYDAY=FR"
+  questions:
+    - "How many times did the if-then plan kick in this week?"
+    - "Did a new obstacle appear?"
+  questions_ru:
+    - "Сколько раз за неделю сработал план «если–то»?"
+    - "Какое препятствие появилось впервые?"
+metrics:
+  - { id: sessions, unit: "per week", unit_ru: "раз/нед", source: manual }
+---
+name: twelve-week-cycle
+title: "12-week cycle"
+note: "Descriptive reference: the idea is popularised by 12 Week Year® (Brian P. Moran, LLC)."
+fits: [project, work, personal, pace]
+intake:
+  - { id: vision,  ask: "Which long-term goal does this cycle serve?",              ask_ru: "Какой долгосрочной цели служит этот цикл?" }
+  - { id: goals,   ask: "What 1-3 results do you want by week 12?",                 ask_ru: "Каких 1–3 результатов хотите к 12-й неделе?" }
+  - { id: tactics, ask: "Which actions, in which weeks, drive each result?",        ask_ru: "Какие действия и в какие недели ведут к каждому результату?" }
+checks: [measurable_outcome, has_next_action, capacity_ok]
+plan_template: assets/plan.md
+review:
+  cadence: "FREQ=WEEKLY;BYDAY=SU"
+  questions:
+    - "Execution score this week (done / planned tactics, computed)?"
+    - "What blocked? Which tactics for next week?"
+metrics:
+  - { id: execution_score, unit: "%", source: actions }

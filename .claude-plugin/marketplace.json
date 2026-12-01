@@ -1,0 +1,50 @@
+{
+  "name": "little-helper-skills",
+  "description": "Open agent skills from Little Helper: date resolution, weekly review, goal frameworks, cross-agent skill packaging.",
+  "owner": {
+    "name": "Little Helper",
+    "url": "https://github.com/iemanyakhin/little-helper"
+  },
+  "plugins": [
+    {
+      "name": "temporal-extract-compute",
+      "source": "./.agents/skills/temporal-extract-compute",
+      "description": "Model extracts dates and times (RU/EN) as JSON; a script computes exact ISO 8601 values, ranges and RRULEs with correct time zones and DST.",
+      "version": "0.1.0",
+      "license": "MIT OR Apache-2.0",
+      "category": "productivity",
+      "tags": ["dates", "time", "reminders", "russian"],
+      "skills": ["."]
+    },
+    {
+      "name": "weekly-review-coach",
+      "source": "./.agents/skills/weekly-review-coach",
+      "description": "Guides a calm weekly review of inboxes, lists, calendar, projects and goals; ends with a short summary and next-week focus.",
+      "version": "0.1.0",
+      "license": "MIT OR Apache-2.0",
+      "category": "productivity",
+      "tags": ["productivity", "weekly-review", "planning"],
+      "skills": ["."]
+    },
+    {
+      "name": "goal-frameworks-coach",
+      "source": "./.agents/skills/goal-frameworks-coach",
+      "description": "Turns a goal into a plan and keeps it moving: intake, analysis, next action, execution help, evidence-based reflection, with several goal frameworks.",
+      "version": "0.1.0",
+      "license": "MIT OR Apache-2.0",
+      "category": "productivity",
+      "tags": ["goals", "okr", "planning", "reflection"],
+      "skills": ["."]
+    },
+    {
+      "name": "cross-agent-skill-packaging",
+      "source": "./.agents/skills/cross-agent-skill-packaging",
+      "description": "Build, validate, install and publish one skill that works in Claude Code, Codex, Cursor, GitHub Copilot and Gemini CLI.",
+      "version": "0.1.0",
+      "license": "MIT OR Apache-2.0",
+      "category": "development",
+      "tags": ["skills", "packaging", "agents"],
+      "skills": ["."]
+    }
+  ]
+}

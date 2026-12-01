@@ -1,0 +1,25 @@
+{
+  "name": "my-skills",
+  "description": "Example catalog: one Claude Code plugin per skill stored in .agents/skills.",
+  "owner": {
+    "name": "Your Name"
+  },
+  "plugins": [
+    {
+      "name": "my-skill",
+      "source": "./.agents/skills/my-skill",
+      "description": "One line on what the skill does.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "skills": ["."]
+    },
+    {
+      "name": "my-other-skill",
+      "source": "./.agents/skills/my-other-skill",
+      "description": "One line on what the other skill does.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "skills": ["."]
+    }
+  ]
+}
